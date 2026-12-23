@@ -21,14 +21,13 @@ public class MovimentacaoDTO {
     @Positive(message = "A quantidade deve ser positiva")
     private BigDecimal quantidade;
     
-    @NotNull(message = "O preço unitário é obrigatório")
-    @Positive(message = "O preço unitário deve ser positivo")
-    private BigDecimal precoUnitario;
+    private BigDecimal precoUnitario; // Opcional, fallback para o preço cadastrado do material
     
     private String notaFiscal;
     private String fornecedorOuDestino;
     private String observacoes;
     private LocalDateTime dataMovimentacao;
+    private String responsavel;
 
     public MovimentacaoDTO() {}
 
@@ -56,4 +55,6 @@ public class MovimentacaoDTO {
     public void setObservacoes(String observacoes) { this.observacoes = observacoes; }
     public LocalDateTime getDataMovimentacao() { return dataMovimentacao; }
     public void setDataMovimentacao(LocalDateTime dataMovimentacao) { this.dataMovimentacao = dataMovimentacao; }
+    public String getResponsavel() { return responsavel; }
+    public void setResponsavel(String responsavel) { this.responsavel = responsavel; }
 }

@@ -1,6 +1,7 @@
 package com.stockhub.controller;
 
 import com.stockhub.dto.LoginDTO;
+import com.stockhub.dto.RegisterDTO;
 import com.stockhub.model.Usuario;
 import com.stockhub.repository.UsuarioRepository;
 import com.stockhub.security.JwtTokenProvider;
@@ -19,7 +20,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/auth")
-@Tag(name = "Autenticação", description = "Endpoints de login e cadastro de usuários")
+@Tag(name = "Autenticação", description = "Endpoints de login e cadastro seguro de usuários")
 public class AuthController {
 
     private final AuthenticationManager authenticationManager;
@@ -51,14 +52,26 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    @Operation(summary = "Cadastrar novo usuário")
-    public ResponseEntity<Usuario> register(@Valid @RequestBody Usuario usuario) {
-        usuario.setPassword(passwordEncoder.encode(usuario.getPassword()));
-        if (usuario.getRole() == null || usuario.getRole().isEmpty()) {
-            usuario.setRole("ROLE_OPERATOR");
+    @Operation(summary = "Cadastrar novo usuário (Role atribuída rigidamente pelo backend)")
+    public ResponseEntity<Map<String, Object>> register(@Valid @RequestBody RegisterDTO registerDTO) {
+        if (usuarioRepository.findByUsername(registerDTO.getUsername()).isPresent()) {
+            return ResponseEntity.badRequest().body(Map.of("erro", "Nome de usuário já está em uso"));
         }
+
+        Usuario usuario = new Usuario();
+        usuario.setUsername(registerDTO.getUsername());
+        usuario.setPassword(passwordEncoder.encode(registerDTO.getPassword()));
+        // Atribuição rígida pelo backend - impedindo escalação de privilégio pública
+        usuario.setRole("ROLE_OPERATOR");
+
         Usuario salvo = usuarioRepository.save(usuario);
-        salvo.setPassword("[PROTECTED]");
-        return ResponseEntity.ok(salvo);
+
+        return ResponseEntity.ok(Map.of(
+                "id", salvo.getId(),
+                "username", salvo.getUsername(),
+                "email", registerDTO.getEmail() != null ? registerDTO.getEmail() : "",
+                "role", salvo.getRole(),
+                "mensagem", "Usuário cadastrado com sucesso"
+        ));
     }
 }
