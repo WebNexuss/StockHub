@@ -1,0 +1,11 @@
+# Configurações do Banco de Dados
+DB_URL=jdbc:postgresql://localhost:5432/stockhub
+DB_USER=postgres
+DB_PASSWORD=sua_senha_aqui
+
+# Configurações de Segurança JWT (Obrigatório mínimo 256 bits / 32 caracteres)
+JWT_SECRET=sua_chave_secreta_jwt_muito_longa_e_segura_aqui_1234567890
+JWT_EXPIRATION=86400000
+
+# Chave de Criptografia LGPD (Exatamente 16 bytes para AES)
+LGPD_ENCRYPTION_KEY=SuaChaveLgpd16B
