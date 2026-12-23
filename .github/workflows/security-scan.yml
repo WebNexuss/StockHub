@@ -20,7 +20,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           java-version: '17'
           distribution: 'temurin'
@@ -28,13 +28,13 @@ jobs:
 
       - name: Run OWASP Dependency-Check (SCA)
         uses: dependency-check/Dependency-Check_Action@main
+        env:
+          JAVA_HOME: ""
         with:
           project: 'StockHub'
           path: '.'
           format: 'HTML'
-          args: >
-            --enableExperimental
-            --failOnCVSS 7
+          args: --noupdate --enableExperimental --failOnCVSS 7
 
       - name: Initialize CodeQL (SAST)
         uses: github/codeql-action/init@v3
