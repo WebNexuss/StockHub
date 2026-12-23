@@ -8,9 +8,12 @@ import com.stockhub.model.TipoMovimentacao;
 import com.stockhub.repository.DepositoRepository;
 import com.stockhub.repository.MaterialRepository;
 import com.stockhub.repository.MovimentacaoRepository;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -31,21 +34,38 @@ public class MovimentacaoService {
 
     @Transactional
     public MovimentacaoDTO registrarEntrada(MovimentacaoDTO dto) {
+        if (dto.getMaterialId() == null) {
+            throw new IllegalArgumentException("O ID do material é obrigatório");
+        }
+        if (dto.getDepositoId() == null) {
+            throw new IllegalArgumentException("O ID do depósito é obrigatório");
+        }
+        if (dto.getQuantidade() == null || dto.getQuantidade().compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("A quantidade deve ser maior que zero");
+        }
+
         Material material = materialRepository.findById(dto.getMaterialId())
                 .orElseThrow(() -> new RuntimeException("Material não encontrado com ID: " + dto.getMaterialId()));
 
         Deposito deposito = depositoRepository.findById(dto.getDepositoId())
                 .orElseThrow(() -> new RuntimeException("Depósito não encontrado com ID: " + dto.getDepositoId()));
 
+        String username = "sistema";
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && auth.isAuthenticated() && !"anonymousUser".equals(auth.getPrincipal())) {
+            username = auth.getName();
+        }
+
         Movimentacao mov = new Movimentacao();
         mov.setTipo(TipoMovimentacao.ENTRADA);
         mov.setMaterial(material);
         mov.setDeposito(deposito);
         mov.setQuantidade(dto.getQuantidade());
-        mov.setPrecoUnitario(dto.getPrecoUnitario());
+        mov.setPrecoUnitario(dto.getPrecoUnitario() != null ? dto.getPrecoUnitario() : material.getPrecoUnitario());
         mov.setNotaFiscal(dto.getNotaFiscal());
         mov.setFornecedorOuDestino(dto.getFornecedorOuDestino());
         mov.setObservacoes(dto.getObservacoes());
+        mov.setResponsavel(username);
 
         Movimentacao salva = movimentacaoRepository.save(mov);
         return toDTO(salva);
@@ -83,6 +103,7 @@ public class MovimentacaoService {
         dto.setFornecedorOuDestino(m.getFornecedorOuDestino());
         dto.setObservacoes(m.getObservacoes());
         dto.setDataMovimentacao(m.getDataMovimentacao());
+        dto.setResponsavel(m.getResponsavel());
         return dto;
     }
 }

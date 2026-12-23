@@ -45,6 +45,9 @@ public class Movimentacao {
     @Column(nullable = false)
     private LocalDateTime dataMovimentacao;
 
+    @Column(name = "responsavel")
+    private String responsavel;
+
     @PrePersist
     public void prePersist() {
         this.dataMovimentacao = LocalDateTime.now();
@@ -72,4 +75,6 @@ public class Movimentacao {
     public void setObservacoes(String observacoes) { this.observacoes = observacoes; }
     public LocalDateTime getDataMovimentacao() { return dataMovimentacao; }
     public void setDataMovimentacao(LocalDateTime dataMovimentacao) { this.dataMovimentacao = dataMovimentacao; }
+    public String getResponsavel() { return responsavel; }
+    public void setResponsavel(String responsavel) { this.responsavel = responsavel; }
 }
