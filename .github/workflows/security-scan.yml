@@ -7,8 +7,23 @@ on:
     branches: [ main, develop, BranchTest ]
 
 jobs:
+  dependency-check:
+    name: OWASP Dependency-Check (SCA)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run OWASP Dependency-Check
+        uses: dependency-check/Dependency-Check_Action@main
+        with:
+          project: 'StockHub'
+          path: '.'
+          format: 'HTML'
+          args: --noupdate --enableExperimental --failOnCVSS 7
+
   sast-sca-scan:
-    name: CodeQL and Dependency Vulnerability Scan
+    name: CodeQL and Maven Build Scan
     runs-on: ubuntu-latest
     permissions:
       actions: read
@@ -20,21 +35,11 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           java-version: '17'
           distribution: 'temurin'
           cache: maven
-
-      - name: Run OWASP Dependency-Check (SCA)
-        uses: dependency-check/Dependency-Check_Action@main
-        with:
-          project: 'StockHub'
-          path: '.'
-          format: 'HTML'
-          args: >
-            --enableExperimental
-            --failOnCVSS 7
 
       - name: Initialize CodeQL (SAST)
         uses: github/codeql-action/init@v3
