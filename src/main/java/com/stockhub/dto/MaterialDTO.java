@@ -20,6 +20,8 @@ public class MaterialDTO {
     @Positive(message = "O preço unitário deve ser positivo")
     private BigDecimal precoUnitario;
 
+    private BigDecimal estoqueMinimo;
+
     public MaterialDTO() {}
 
     public Long getId() { return id; }
@@ -32,4 +34,6 @@ public class MaterialDTO {
     public void setUnidadeMedida(String unidadeMedida) { this.unidadeMedida = unidadeMedida; }
     public BigDecimal getPrecoUnitario() { return precoUnitario; }
     public void setPrecoUnitario(BigDecimal precoUnitario) { this.precoUnitario = precoUnitario; }
+    public BigDecimal getEstoqueMinimo() { return estoqueMinimo; }
+    public void setEstoqueMinimo(BigDecimal estoqueMinimo) { this.estoqueMinimo = estoqueMinimo; }
 }

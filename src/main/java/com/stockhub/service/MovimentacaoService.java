@@ -8,14 +8,27 @@ import com.stockhub.model.TipoMovimentacao;
 import com.stockhub.repository.DepositoRepository;
 import com.stockhub.repository.MaterialRepository;
 import com.stockhub.repository.MovimentacaoRepository;
+import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Repository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
+
+interface LockedMaterialRepository extends MaterialRepository {
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT m FROM Material m WHERE m.id = :id")
+    Optional<Material> findByIdWithLock(@Param("id") Long id);
+}
 
 @Service
 public class MovimentacaoService {
@@ -32,7 +45,7 @@ public class MovimentacaoService {
         this.depositoRepository = depositoRepository;
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.SERIALIZABLE)
     public MovimentacaoDTO registrarEntrada(MovimentacaoDTO dto) {
         if (dto.getMaterialId() == null) {
             throw new IllegalArgumentException("O ID do material é obrigatório");

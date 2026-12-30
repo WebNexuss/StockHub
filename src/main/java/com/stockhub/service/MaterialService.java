@@ -25,6 +25,7 @@ public class MaterialService {
         material.setDescricao(dto.getDescricao());
         material.setUnidadeMedida(dto.getUnidadeMedida());
         material.setPrecoUnitario(dto.getPrecoUnitario());
+        material.setEstoqueMinimo(dto.getEstoqueMinimo() != null ? dto.getEstoqueMinimo() : java.math.BigDecimal.ZERO);
         
         Material salvo = materialRepository.save(material);
         return toDTO(salvo);
@@ -53,6 +54,9 @@ public class MaterialService {
         material.setDescricao(dto.getDescricao());
         material.setUnidadeMedida(dto.getUnidadeMedida());
         material.setPrecoUnitario(dto.getPrecoUnitario());
+        if (dto.getEstoqueMinimo() != null) {
+            material.setEstoqueMinimo(dto.getEstoqueMinimo());
+        }
         
         Material atualizado = materialRepository.save(material);
         return toDTO(atualizado);
@@ -73,6 +77,7 @@ public class MaterialService {
         dto.setDescricao(m.getDescricao());
         dto.setUnidadeMedida(m.getUnidadeMedida());
         dto.setPrecoUnitario(m.getPrecoUnitario());
+        dto.setEstoqueMinimo(m.getEstoqueMinimo());
         return dto;
     }
 }

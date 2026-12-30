@@ -30,12 +30,18 @@ public class Material {
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal precoUnitario;
 
+    @Column(nullable = false, precision = 10, scale = 2)
+    private BigDecimal estoqueMinimo = BigDecimal.ZERO;
+
     @Column(nullable = false)
     private LocalDateTime dataCriacao;
 
     @PrePersist
     public void prePersist() {
         this.dataCriacao = LocalDateTime.now();
+        if (this.estoqueMinimo == null) {
+            this.estoqueMinimo = BigDecimal.ZERO;
+        }
     }
 
     public Material() {}
@@ -50,6 +56,8 @@ public class Material {
     public void setUnidadeMedida(String unidadeMedida) { this.unidadeMedida = unidadeMedida; }
     public BigDecimal getPrecoUnitario() { return precoUnitario; }
     public void setPrecoUnitario(BigDecimal precoUnitario) { this.precoUnitario = precoUnitario; }
+    public BigDecimal getEstoqueMinimo() { return estoqueMinimo; }
+    public void setEstoqueMinimo(BigDecimal estoqueMinimo) { this.estoqueMinimo = estoqueMinimo; }
     public LocalDateTime getDataCriacao() { return dataCriacao; }
     public void setDataCriacao(LocalDateTime dataCriacao) { this.dataCriacao = dataCriacao; }
 }
